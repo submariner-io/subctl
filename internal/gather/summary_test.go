@@ -51,6 +51,7 @@ var _ = Describe("Cluster summary", func() {
 				"node-role.kubernetes.io/master":        "",
 				"node-role.kubernetes.io/control-plane": "",
 			}),
+			newNode("valued-label-node", map[string]string{"node-role.kubernetes.io/control-plane": "control-plane"}),
 			newNode("worker-node", nil),
 		)
 
@@ -73,8 +74,8 @@ var _ = Describe("Cluster summary", func() {
 		Expect(gather.Data(ctx, clusterInfo, options)).To(Succeed())
 
 		summary := readSummary()
-		Expect(summary).To(MatchRegexp(`Total node\(s\)</td>\s*<td>5</td>`))
-		Expect(summary).To(MatchRegexp(`Master node\(s\)</td>\s*<td>3</td>`))
+		Expect(summary).To(MatchRegexp(`Total node\(s\)</td>\s*<td>6</td>`))
+		Expect(summary).To(MatchRegexp(`Master node\(s\)</td>\s*<td>4</td>`))
 		Expect(summary).To(MatchRegexp(`Gateway node\(s\)</td>\s*<td>1</td>`))
 	})
 
