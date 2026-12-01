@@ -161,9 +161,10 @@ func getGWNodes(ctx context.Context, info *Info) (map[string]types.UID, error) {
 
 func getMasterNodes(ctx context.Context, info *Info) (map[string]types.UID, error) {
 	// Kubernetes 1.24+ only sets the control-plane label, older clusters and some distributions set master (or both).
+	// Match on label presence: Kubernetes ignores the label value, so it isn't always empty.
 	nodes := map[string]types.UID{}
 
-	for _, selector := range []string{"node-role.kubernetes.io/control-plane=", "node-role.kubernetes.io/master="} {
+	for _, selector := range []string{"node-role.kubernetes.io/control-plane", "node-role.kubernetes.io/master"} {
 		found, err := getSpecificNode(ctx, info, selector)
 		if err != nil {
 			return nil, err
