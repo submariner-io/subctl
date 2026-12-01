@@ -48,8 +48,11 @@ func GetAllWorkerNames(ctx context.Context, clientset kubernetes.Interface) ([]s
 	}
 
 	if len(workerNodes.Items) == 0 {
-		// In some deployments (like KIND), worker nodes are not explicitly labelled. So list non-master nodes.
-		workerNodes, err = clientset.CoreV1().Nodes().List(ctx, metav1.ListOptions{LabelSelector: "!node-role.kubernetes.io/master"})
+		// In some deployments (like KIND), worker nodes are not explicitly labelled. So list non-control-plane nodes. Kubernetes
+		// 1.24+ only sets the control-plane label, older clusters and some distributions set master.
+		workerNodes, err = clientset.CoreV1().Nodes().List(ctx, metav1.ListOptions{
+			LabelSelector: "!node-role.kubernetes.io/master,!node-role.kubernetes.io/control-plane",
+		})
 		if err != nil {
 			return nil, errors.Wrap(err, "error listing Nodes")
 		}
