@@ -125,6 +125,14 @@ func testExportedServices() {
 		})
 
 		t.testSuccess(t.run)
+
+		Context("and only service discovery is installed", func() {
+			BeforeEach(func() {
+				t.submariner = nil
+			})
+
+			t.testSuccess(t.run)
+		})
 	})
 
 	When("a service is exported", func() {
@@ -328,7 +336,13 @@ type serviceDiscoveryTestDriver struct {
 }
 
 func newServiceDiscoveryTestDriver() *serviceDiscoveryTestDriver {
-	return &serviceDiscoveryTestDriver{testDriver: newTestDriver()}
+	t := &serviceDiscoveryTestDriver{testDriver: newTestDriver()}
+
+	JustBeforeEach(func(ctx SpecContext) {
+		t.createResource(ctx, t.serviceDiscovery)
+	})
+
+	return t
 }
 
 func (t *serviceDiscoveryTestDriver) run(ctx context.Context) error {

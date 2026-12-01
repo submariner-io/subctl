@@ -238,6 +238,9 @@ func newTestDriver() *testDriver {
 				Name:      names.ServiceDiscoveryCrName,
 				Namespace: constants.OperatorNamespace,
 			},
+			Spec: v1alpha1.ServiceDiscoverySpec{
+				ClusterID: localCluster,
+			},
 		}
 
 		resource.NewDynamicClient = func(_ *rest.Config) (dynamic.Interface, error) {

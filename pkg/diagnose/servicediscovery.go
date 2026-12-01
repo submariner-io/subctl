@@ -109,7 +109,7 @@ func checkServiceExports(ctx context.Context, clusterInfo *cluster.Info, status 
 			LabelSelector: labels.SelectorFromSet(map[string]string{
 				discovery.LabelManagedBy:   lhconstants.LabelValueManagedBy,
 				mcsv1b1.LabelServiceName:   se.Name,
-				mcsv1b1.LabelSourceCluster: clusterInfo.Submariner.Spec.ClusterID,
+				mcsv1b1.LabelSourceCluster: clusterInfo.ServiceDiscovery.Spec.ClusterID,
 			}).String(),
 		})
 		if err != nil {
