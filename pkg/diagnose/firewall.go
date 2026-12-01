@@ -262,7 +262,8 @@ func verifyConnectivity(ctx context.Context, localClusterInfo, remoteClusterInfo
 		}
 
 		var espNeeded bool
-		if gatewayPodIP == localEndpoint.Spec.GetPrivateIP(k8snet.IPv4) && localEndpoint.Spec.Backend == Libreswan {
+		if gatewayPodIP == localEndpoint.Spec.GetPrivateIP(k8snet.IPFamilyOfString(gatewayPodIP)) &&
+			localEndpoint.Spec.Backend == Libreswan {
 			espNeeded = true
 		}
 
