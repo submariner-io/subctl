@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 
@@ -159,11 +160,16 @@ func getGWNodes(ctx context.Context, info *Info) (map[string]types.UID, error) {
 }
 
 func getMasterNodes(ctx context.Context, info *Info) (map[string]types.UID, error) {
-	selector := "node-role.kubernetes.io/master="
+	// Kubernetes 1.24+ only sets the control-plane label, older clusters and some distributions set master (or both).
+	nodes := map[string]types.UID{}
 
-	nodes, err := getSpecificNode(ctx, info, selector)
-	if err != nil {
-		return nil, err
+	for _, selector := range []string{"node-role.kubernetes.io/control-plane=", "node-role.kubernetes.io/master="} {
+		found, err := getSpecificNode(ctx, info, selector)
+		if err != nil {
+			return nil, err
+		}
+
+		maps.Copy(nodes, found)
 	}
 
 	return nodes, nil
