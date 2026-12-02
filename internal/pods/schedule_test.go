@@ -220,6 +220,32 @@ func testAwaitCompletion() {
 		Entry("when the pod fails", corev1.PodFailed),
 	)
 
+	When("the pod fails without a container termination status", func() {
+		BeforeEach(func() {
+			t.podPhase = corev1.PodFailed
+			t.podReason = "Evicted"
+			t.noContainerStatus = true
+		})
+
+		It("should return an error with the pod's reason", func(ctx SpecContext) {
+			err := t.scheduled.AwaitCompletion(ctx)
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("Evicted"))
+			Expect(t.scheduled.PodOutput).To(BeEmpty())
+		})
+	})
+
+	When("the pod succeeds without a container termination status", func() {
+		BeforeEach(func() {
+			t.noContainerStatus = true
+		})
+
+		It("should succeed with empty output", func(ctx SpecContext) {
+			Expect(t.scheduled.AwaitCompletion(ctx)).To(Succeed())
+			Expect(t.scheduled.PodOutput).To(BeEmpty())
+		})
+	})
+
 	When("the pod doesn't complete", func() {
 		BeforeEach(func() {
 			t.podPhase = corev1.PodRunning
@@ -293,7 +319,9 @@ func assertGatewayNodeAffinity(affinity *corev1.Affinity, op corev1.NodeSelector
 
 type scheduledTestDriver struct {
 	*scheduleTestDriver
-	scheduled *pods.Scheduled
+	scheduled         *pods.Scheduled
+	podReason         string
+	noContainerStatus bool
 }
 
 func newScheduledTestDriver() *scheduledTestDriver {
@@ -301,6 +329,8 @@ func newScheduledTestDriver() *scheduledTestDriver {
 
 	BeforeEach(func() {
 		t.podPhase = corev1.PodSucceeded
+		t.podReason = ""
+		t.noContainerStatus = false
 	})
 
 	JustBeforeEach(func(ctx SpecContext) {
@@ -325,6 +355,11 @@ func newScheduledTestDriver() *scheduledTestDriver {
 					},
 				},
 			},
+		}
+
+		pod.Status.Reason = t.podReason
+		if t.noContainerStatus {
+			pod.Status.ContainerStatuses = nil
 		}
 
 		_, err := t.k8sClient.CoreV1().Pods(t.scheduled.Pod.Namespace).Create(ctx, pod, metav1.CreateOptions{})

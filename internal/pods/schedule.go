@@ -226,8 +226,19 @@ func (np *Scheduled) AwaitCompletion(ctx context.Context) error {
 	}
 
 	finished := np.Pod.Status.Phase == v1.PodSucceeded || np.Pod.Status.Phase == v1.PodFailed
-	if finished {
+	if !finished {
+		return nil
+	}
+
+	if len(np.Pod.Status.ContainerStatuses) > 0 && np.Pod.Status.ContainerStatuses[0].State.Terminated != nil {
 		np.PodOutput = np.Pod.Status.ContainerStatuses[0].State.Terminated.Message
+		return nil
+	}
+
+	if np.Pod.Status.Phase == v1.PodFailed {
+		// The container never ran to completion, e.g. the pod was evicted or its node was lost.
+		return errors.Errorf("pod %q failed without a container termination status (reason: %q, message: %q)",
+			np.Pod.Name, np.Pod.Status.Reason, np.Pod.Status.Message)
 	}
 
 	return nil
