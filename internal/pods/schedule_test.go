@@ -240,8 +240,10 @@ func testAwaitCompletion() {
 			t.noContainerStatus = true
 		})
 
-		It("should succeed with empty output", func(ctx SpecContext) {
-			Expect(t.scheduled.AwaitCompletion(ctx)).To(Succeed())
+		It("should return an error", func(ctx SpecContext) {
+			err := t.scheduled.AwaitCompletion(ctx)
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("without a container termination status"))
 			Expect(t.scheduled.PodOutput).To(BeEmpty())
 		})
 	})
