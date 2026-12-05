@@ -235,13 +235,9 @@ func (np *Scheduled) AwaitCompletion(ctx context.Context) error {
 		return nil
 	}
 
-	if np.Pod.Status.Phase == v1.PodFailed {
-		// The container never ran to completion, e.g. the pod was evicted or its node was lost.
-		return errors.Errorf("pod %q failed without a container termination status (reason: %q, message: %q)",
-			np.Pod.Name, np.Pod.Status.Reason, np.Pod.Status.Message)
-	}
-
-	return nil
+	// The container never ran to completion (e.g. the pod was evicted or its node was lost), so there's no output to read.
+	return errors.Errorf("pod %q finished (phase: %s) without a container termination status (reason: %q, message: %q)",
+		np.Pod.Name, np.Pod.Status.Phase, np.Pod.Status.Reason, np.Pod.Status.Message)
 }
 
 func nodeAffinity(scheduling schedulingType) *v1.Affinity {
