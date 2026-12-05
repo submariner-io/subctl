@@ -169,19 +169,18 @@ func getOVNCmdsPod(ctx context.Context, info *Info) []v1.Pod {
 		      * ovnMasterPodLabelGeneric - Non IC upstreamovn-kubernetes
 		      * ovnKubePodLabel          - IC Deployments, same for upstream and OpenShift
 	*/
-	ovnCmdPods, _ := findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelOCP)
-
-	if len(ovnCmdPods.Items) > 0 {
+	ovnCmdPods, err := findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelOCP)
+	if err == nil && len(ovnCmdPods.Items) > 0 {
 		return []v1.Pod{ovnCmdPods.Items[0]}
 	}
 
-	ovnCmdPods, _ = findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelGeneric)
-	if len(ovnCmdPods.Items) > 0 {
+	ovnCmdPods, err = findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelGeneric)
+	if err == nil && len(ovnCmdPods.Items) > 0 {
 		return []v1.Pod{ovnCmdPods.Items[0]}
 	}
 
-	ovnCmdPods, err := findPods(ctx, info.ClientProducer.ForKubernetes(), ovnKubePodLabel)
-	if len(ovnCmdPods.Items) > 0 {
+	ovnCmdPods, err = findPods(ctx, info.ClientProducer.ForKubernetes(), ovnKubePodLabel)
+	if err == nil && len(ovnCmdPods.Items) > 0 {
 		// TODO: Optimize this code to run OVN commands one node per zone instead of all nodes
 		return ovnCmdPods.Items
 	}
