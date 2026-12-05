@@ -98,6 +98,15 @@ var _ = Describe("NatDiscoveryConfigAcrossClusters", func() {
 
 	When("the sniffer pod does not receive the expected message from the client pod", func() {
 		t.testNatPortConnectivityFailure("client message not received", "sniffer pod", "ESP traffic")
+
+		Context("and the gateway connection uses the IPv6 private IP", func() {
+			BeforeEach(func() {
+				t.localEndpoint.Spec.PrivateIPs = append(t.localEndpoint.Spec.PrivateIPs, "fd00:10:253::1")
+				t.remoteGateway.Status.Connections[0].UsingIP = "fd00:10:253::1"
+			})
+
+			t.testNatPortConnectivityFailure("client message not received", "sniffer pod", "ESP traffic")
+		})
 	})
 
 	When("the remote cluster does not have a connection to the local cluster", func() {
