@@ -235,6 +235,20 @@ func testAwaitCompletion() {
 		})
 	})
 
+	When("the pod fails with a container that's still waiting", func() {
+		BeforeEach(func() {
+			t.podPhase = corev1.PodFailed
+			t.containerWaiting = true
+		})
+
+		It("should return an error", func(ctx SpecContext) {
+			err := t.scheduled.AwaitCompletion(ctx)
+			Expect(err).To(HaveOccurred())
+			Expect(err.Error()).To(ContainSubstring("without a container termination status"))
+			Expect(t.scheduled.PodOutput).To(BeEmpty())
+		})
+	})
+
 	When("the pod succeeds without a container termination status", func() {
 		BeforeEach(func() {
 			t.noContainerStatus = true
@@ -324,6 +338,7 @@ type scheduledTestDriver struct {
 	scheduled         *pods.Scheduled
 	podReason         string
 	noContainerStatus bool
+	containerWaiting  bool
 }
 
 func newScheduledTestDriver() *scheduledTestDriver {
@@ -333,6 +348,7 @@ func newScheduledTestDriver() *scheduledTestDriver {
 		t.podPhase = corev1.PodSucceeded
 		t.podReason = ""
 		t.noContainerStatus = false
+		t.containerWaiting = false
 	})
 
 	JustBeforeEach(func(ctx SpecContext) {
@@ -362,6 +378,12 @@ func newScheduledTestDriver() *scheduledTestDriver {
 		pod.Status.Reason = t.podReason
 		if t.noContainerStatus {
 			pod.Status.ContainerStatuses = nil
+		}
+
+		if t.containerWaiting {
+			pod.Status.ContainerStatuses[0].State = corev1.ContainerState{
+				Waiting: &corev1.ContainerStateWaiting{Reason: "ContainerCreating"},
+			}
 		}
 
 		_, err := t.k8sClient.CoreV1().Pods(t.scheduled.Pod.Namespace).Create(ctx, pod, metav1.CreateOptions{})
