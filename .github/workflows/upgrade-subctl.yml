@@ -3,7 +3,7 @@ name: Upgrade command
 
 on:
   pull_request:
-    branches: [devel]
+    branches: [release-0.26]
 
 permissions: {}
 
@@ -28,7 +28,7 @@ jobs:
           ref: ${{ github.base_ref }}
 
       - name: Deploy old environment
-        uses: submariner-io/shipyard/gh-actions/deploy@devel
+        uses: submariner-io/shipyard/gh-actions/deploy@release-0.26
         with:
           target: deploy-latest
           using: ${{ matrix.using }}
@@ -47,4 +47,4 @@ jobs:
 
       - name: Post mortem
         if: failure()
-        uses: submariner-io/shipyard/gh-actions/post-mortem@devel
+        uses: submariner-io/shipyard/gh-actions/post-mortem@release-0.26
