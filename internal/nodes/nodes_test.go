@@ -36,6 +36,7 @@ import (
 const (
 	workerLabel = "node-role.kubernetes.io/worker"
 	masterLabel = "node-role.kubernetes.io/master"
+	cpLabel     = "node-role.kubernetes.io/control-plane"
 )
 
 var (
@@ -120,6 +121,17 @@ func testGetAllWorkerNames() {
 			workers, err := nodes.GetAllWorkerNames(ctx, t.k8sClient)
 			Expect(err).NotTo(HaveOccurred())
 			Expect(workers).To(ConsistOf("non-master1", "non-master2"))
+		})
+	})
+
+	When("no worker nodes exist and a control plane node only has the control-plane label", func() {
+		It("should not return the control plane node", func(ctx SpecContext) {
+			t.createNode(ctx, "control-plane", map[string]string{cpLabel: ""})
+			t.createNode(ctx, "non-master1", nil)
+
+			workers, err := nodes.GetAllWorkerNames(ctx, t.k8sClient)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(workers).To(ConsistOf("non-master1"))
 		})
 	})
 
