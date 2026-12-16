@@ -20,6 +20,7 @@ package gather
 
 import (
 	"context"
+	"errors"
 
 	"github.com/submariner-io/subctl/internal/pods"
 	"github.com/submariner-io/submariner/pkg/cni"
@@ -169,15 +170,21 @@ func getOVNCmdsPod(ctx context.Context, info *Info) []v1.Pod {
 		      * ovnMasterPodLabelGeneric - Non IC upstreamovn-kubernetes
 		      * ovnKubePodLabel          - IC Deployments, same for upstream and OpenShift
 	*/
+	var errs []error
+
 	ovnCmdPods, err := findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelOCP)
 	if err == nil && len(ovnCmdPods.Items) > 0 {
 		return []v1.Pod{ovnCmdPods.Items[0]}
 	}
 
+	errs = append(errs, err)
+
 	ovnCmdPods, err = findPods(ctx, info.ClientProducer.ForKubernetes(), ovnMasterPodLabelGeneric)
 	if err == nil && len(ovnCmdPods.Items) > 0 {
 		return []v1.Pod{ovnCmdPods.Items[0]}
 	}
+
+	errs = append(errs, err)
 
 	ovnCmdPods, err = findPods(ctx, info.ClientProducer.ForKubernetes(), ovnKubePodLabel)
 	if err == nil && len(ovnCmdPods.Items) > 0 {
@@ -185,6 +192,9 @@ func getOVNCmdsPod(ctx context.Context, info *Info) []v1.Pod {
 		return ovnCmdPods.Items
 	}
 
+	errs = append(errs, err)
+
+	err = errors.Join(errs...)
 	if err != nil {
 		info.Status.Failure("Failed to gather any OVN Kube pods: %v", err)
 	} else {
