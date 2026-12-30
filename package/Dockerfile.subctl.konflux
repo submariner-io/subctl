@@ -21,7 +21,7 @@ WORKDIR ${SOURCE}
 
 RUN CGO_ENABLED=1 GOARCH=${TARGETPLATFORM##*/} go build \
     -ldflags "-s -w \
-    -X github.com/submariner-io/subctl/pkg/version.Version=v0.26.0" \
+    -X github.com/submariner-io/subctl/pkg/version.Version=${BASE_BRANCH}" \
     -tags "${BUILD_TAGS}" \
     -v -o ${SOURCE}/bin/${TARGETPLATFORM}/subctl \
     ./cmd
